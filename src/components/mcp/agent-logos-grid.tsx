@@ -45,7 +45,7 @@ export function AgentLogosGrid() {
             <SheetTitle>Connect {activeLogo?.label}</SheetTitle>
             <SheetDescription>Step by step, using the token you generate below.</SheetDescription>
           </SheetHeader>
-          <ol className="flex flex-col gap-4 overflow-y-auto px-6 pb-6">
+          <ol className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6">
             {active &&
               SETUP_STEPS[active].map((step, i) => (
                 <li key={i} className="flex gap-3 text-sm">

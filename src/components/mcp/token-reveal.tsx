@@ -76,7 +76,7 @@ export function TokenReveal({ token }: { token: string }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3">
         <p className="flex items-center gap-1.5 text-sm font-medium text-destructive">
-          <Warning size={14} /> Copy this now, it won&apos;t be shown again
+          <Warning size={14} /> Copy your API key and store it safely, it will not be shown again
         </p>
       </div>
 

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Warning } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { TokenReveal } from "@/components/mcp/token-reveal";
-import type { ApiKeySummary } from "@/lib/api-keys";
+import { EXPIRY_DAYS, type ExpiryDays, type ApiKeySummary } from "@/lib/api-keys";
 
 function formatDate(iso: string | null) {
   if (!iso) return "Never";
@@ -13,15 +15,19 @@ function formatDate(iso: string | null) {
 }
 
 function StatusBadge({ status }: { status: ApiKeySummary["status"] }) {
-  if (status === "revoked") {
+  if (status === "active") {
     return (
-      <span className="rounded-full bg-[#3a1515] px-2 py-0.5 text-xs font-medium text-[#e8605a]">Revoked</span>
+      <span className="rounded-full bg-[#163726] px-2 py-0.5 text-xs font-medium text-[#49c98a]">Active</span>
     );
   }
-  return (
-    <span className="rounded-full bg-[#163726] px-2 py-0.5 text-xs font-medium text-[#49c98a]">Active</span>
-  );
+  const label = status === "expired" ? "Expired" : "Revoked";
+  return <span className="rounded-full bg-[#3a1515] px-2 py-0.5 text-xs font-medium text-[#e8605a]">{label}</span>;
 }
+
+// Open → "form" (name + expiry, nothing created yet) → "reveal" (the real
+// key, shown once) → closed (re-fetches the list so the table only ever
+// shows the masked preview the server stored).
+type DialogStep = "closed" | "form" | "reveal";
 
 export function ApiKeysTable({
   initialKeys,
@@ -31,6 +37,9 @@ export function ApiKeysTable({
   usageLimit: string;
 }) {
   const [keys, setKeys] = useState(initialKeys);
+  const [step, setStep] = useState<DialogStep>("closed");
+  const [name, setName] = useState("");
+  const [expiryDays, setExpiryDays] = useState<ExpiryDays>(30);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [revealToken, setRevealToken] = useState<string | null>(null);
@@ -48,19 +57,28 @@ export function ApiKeysTable({
     setKeys(data.keys ?? []);
   }
 
-  async function handleCreate() {
+  function openCreateForm() {
+    setName("");
+    setExpiryDays(30);
+    setError(null);
+    setDarkRoot(document.getElementById("api-keys-dark-root"));
+    setStep("form");
+  }
+
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
     setCreating(true);
     setError(null);
     try {
       const res = await fetch("/api/account/api-key", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label: "Generated from account page" }),
+        body: JSON.stringify({ label: name.trim() || undefined, expiresInDays: expiryDays }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Could not create a key.");
-      setDarkRoot(document.getElementById("api-keys-dark-root"));
       setRevealToken(data.key);
+      setStep("reveal");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create a key.");
     } finally {
@@ -68,14 +86,12 @@ export function ApiKeysTable({
     }
   }
 
-  // The raw key only ever lives in this one piece of state, for exactly as
-  // long as the dialog is open — closing it (onOpenChange(false)) drops it
-  // and re-fetches the list, so the table only ever shows the masked
-  // preview the server stored, never the real value again.
   function handleDialogChange(open: boolean) {
     if (!open) {
+      const wasRevealing = step === "reveal";
+      setStep("closed");
       setRevealToken(null);
-      void refreshKeys();
+      if (wasRevealing) void refreshKeys();
     }
   }
 
@@ -103,11 +119,9 @@ export function ApiKeysTable({
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <span className="text-sm text-muted-foreground">Usage limit: {usageLimit}</span>
-        <Button onClick={handleCreate} disabled={creating}>
-          {creating ? "Creating..." : "Create new key"}
-        </Button>
+        <Button onClick={openCreateForm}>Create new key</Button>
       </div>
-      {error && (
+      {error && step === "closed" && (
         <p className="mt-2 flex items-center gap-1.5 text-sm text-destructive">
           <Warning size={14} /> {error}
         </p>
@@ -126,6 +140,7 @@ export function ApiKeysTable({
                 <th className="px-4 py-3 font-medium">Key</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Created</th>
+                <th className="px-4 py-3 font-medium">Expires</th>
                 <th className="px-4 py-3 font-medium">Last used</th>
                 <th className="px-4 py-3 font-medium">Usage limit</th>
                 <th className="px-4 py-3 font-medium" />
@@ -142,6 +157,7 @@ export function ApiKeysTable({
                     <StatusBadge status={key.status} />
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(key.createdAt)}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{formatDate(key.expiresAt)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(key.lastUsedAt)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{usageLimit}</td>
                   <td className="px-4 py-3 text-right">
@@ -163,13 +179,64 @@ export function ApiKeysTable({
         </div>
       )}
 
-      <Dialog open={!!revealToken} onOpenChange={handleDialogChange}>
+      <Dialog open={step !== "closed"} onOpenChange={handleDialogChange}>
         <DialogContent container={darkRoot ?? undefined}>
-          <DialogHeader>
-            <DialogTitle>Your new API key</DialogTitle>
-            <DialogDescription>Connect it to Claude, Cursor, or any other agent below.</DialogDescription>
-          </DialogHeader>
-          {revealToken && <TokenReveal token={revealToken} />}
+          {step === "form" ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Create an API key</DialogTitle>
+                <DialogDescription>Name it so you remember what it&apos;s for, and pick how long it lasts.</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleCreate} className="flex flex-col gap-5">
+                <div>
+                  <Label htmlFor="key-name">Name</Label>
+                  <Input
+                    id="key-name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Claude Code on my laptop"
+                    className="mt-1.5"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <Label>Expires in</Label>
+                  <div className="mt-1.5 flex gap-2">
+                    {EXPIRY_DAYS.map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        onClick={() => setExpiryDays(days)}
+                        className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                          expiryDays === days
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {days} day{days === 1 ? "" : "s"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {error && (
+                  <p className="flex items-center gap-1.5 text-sm text-destructive">
+                    <Warning size={14} /> {error}
+                  </p>
+                )}
+                <Button type="submit" disabled={creating} className="w-full">
+                  {creating ? "Creating..." : "Create key"}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>Your new API key</DialogTitle>
+                <DialogDescription>Connect it to Claude, Cursor, or any other agent below.</DialogDescription>
+              </DialogHeader>
+              {revealToken && <TokenReveal token={revealToken} />}
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </>
