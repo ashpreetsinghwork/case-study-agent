@@ -136,7 +136,7 @@ export function BookScene({ sceneRef }: { sceneRef: RefObject<HTMLDivElement | n
         <h2 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Flip through it
         </h2>
-        <p className="mt-2 text-muted-foreground">The real pages — not a mockup.</p>
+        <p className="mt-2 text-muted-foreground">The real pages, not a mockup.</p>
       </div>
 
       <div
@@ -173,7 +173,7 @@ export function BookScene({ sceneRef }: { sceneRef: RefObject<HTMLDivElement | n
           >
             <div className="absolute inset-0 overflow-hidden rounded-r-xl rounded-l-sm [backface-visibility:hidden]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/handbook/cover.jpg" alt="AI for Designers — book cover" className="h-full w-full object-cover" />
+              <img src="/handbook/cover.jpg" alt="AI for Designers: book cover" className="h-full w-full object-cover" />
               <GlossSheen />
             </div>
             <div

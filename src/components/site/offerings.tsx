@@ -20,7 +20,7 @@ const OFFERINGS = [
     name: "Score",
     heading: "Score it yourself, anytime",
     bullets: [
-      { icon: Timer, t: "90 seconds", d: "No upload, no account — just a quick self-check." },
+      { icon: Timer, t: "90 seconds", d: "No upload, no account. Just a quick self-check." },
       { icon: ListChecks, t: "Same six themes", d: "Identical weighting to the full review." },
     ],
     preview: <ScorePreview />,

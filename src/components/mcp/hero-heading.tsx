@@ -52,10 +52,10 @@ export function HeroHeading() {
               hovering ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
             }`}
           >
-            {AGENTS.map(({ icon, label }, i) => (
+            {AGENTS.map(({ icon, label, color }, i) => (
               <span
                 key={label}
-                className="flex size-7 items-center justify-center rounded-full bg-white/35 transition-[opacity,transform] duration-200 ease-out"
+                className="flex size-7 items-center justify-center rounded-full bg-white/10 transition-[opacity,transform] duration-200 ease-out"
                 style={{
                   transitionDelay: hovering ? `${150 + i * 60}ms` : "0ms",
                   opacity: hovering ? 1 : 0,
@@ -63,7 +63,7 @@ export function HeroHeading() {
                 }}
                 title={label}
               >
-                <svg viewBox="0 0 24 24" className="size-4" fill={`#${icon.hex}`}>
+                <svg viewBox="0 0 24 24" className="size-4" fill={`#${color}`}>
                   <path d={icon.path} />
                 </svg>
               </span>

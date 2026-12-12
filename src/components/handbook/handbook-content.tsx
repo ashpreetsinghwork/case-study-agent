@@ -37,7 +37,7 @@ export function HandbookContent() {
             <div className="mt-2 flex items-center gap-4">
               <Button asChild size="lg" className="h-11 px-6 text-base">
                 <a href={BUY_HREF} target="_blank" rel="noopener noreferrer">
-                  Buy now — ₹399
+                  Buy now: ₹399
                 </a>
               </Button>
               <span className="text-sm text-muted-foreground">PDF · instant download</span>
@@ -50,7 +50,7 @@ export function HandbookContent() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/handbook/cover.jpg"
-                alt="AI for Designers — book cover"
+                alt="AI for Designers: book cover"
                 className="w-full rounded-lg shadow-[0_40px_90px_-30px_rgba(40,10,120,0.45)]"
               />
             </div>
@@ -76,7 +76,7 @@ export function HandbookContent() {
           <p className="text-muted-foreground">₹399 · PDF · instant download, no account needed</p>
           <Button asChild size="lg" className="h-11 px-6 text-base">
             <a href={BUY_HREF} target="_blank" rel="noopener noreferrer">
-              Buy now — ₹399
+              Buy now: ₹399
             </a>
           </Button>
         </Reveal>

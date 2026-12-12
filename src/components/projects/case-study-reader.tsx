@@ -240,7 +240,7 @@ function ScorecardHeader({
               </ul>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">No issues found — the draft is in good shape.</p>
+            <p className="text-sm text-muted-foreground">No issues found. The draft is in good shape.</p>
           )}
         </div>
       )}

@@ -5,10 +5,7 @@ import Link from "next/link";
 import { Check, Copy, Warning } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
-
-const MCP_URL = process.env.NEXT_PUBLIC_APP_URL
-  ? `${process.env.NEXT_PUBLIC_APP_URL}/api/mcp`
-  : "https://your-domain.example/api/mcp";
+import { MCP_URL } from "@/lib/mcp-url";
 
 type ClientId = "claude-code" | "cursor" | "claude-desktop";
 
@@ -100,7 +97,7 @@ export function ConnectPanel({ initialEmail }: { initialEmail: string | null }) 
     <div className="mx-auto w-full max-w-2xl">
       {!email ? (
         <div className="flex flex-col items-center gap-3 text-center">
-          <p className="text-sm text-white/55">Sign in once — the same token works everywhere.</p>
+          <p className="text-sm text-white/55">Sign in once. The same token works everywhere.</p>
           <Button asChild className="h-11 px-6">
             <Link href="/login?next=/mcp">Sign in</Link>
           </Button>
@@ -121,7 +118,7 @@ export function ConnectPanel({ initialEmail }: { initialEmail: string | null }) 
         <div className="space-y-6">
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3">
             <p className="flex items-center gap-1.5 text-sm font-medium text-destructive">
-              <Warning size={14} /> Copy this now — it won&apos;t be shown again
+              <Warning size={14} /> Copy this now, it won&apos;t be shown again
             </p>
           </div>
 

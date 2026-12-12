@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { CaretDown, Folders, List, SignOut, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,17 +15,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/auth/avatar";
 import { createClient } from "@/lib/supabase/client";
+import { NewBadge } from "@/components/site/new-badge";
 
 // The three things Convergence actually offers — real routes, not same-page
 // anchors, since this nav is shared across "/" and "/score".
 const LINKS = [
   { href: "/", label: "Portfolio Generator" },
   { href: "/score", label: "Score" },
-  { href: "/mcp", label: "MCP" },
+  { href: "/mcp", label: "MCP", badge: true },
 ];
 
 export function Nav() {
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Rendered on both public pages and authenticated app pages, so this
   // has to work for both signed-in and signed-out visitors — hence
@@ -66,9 +68,14 @@ export function Nav() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className={`flex items-center gap-1.5 text-sm transition-colors hover:text-foreground ${
+                pathname === link.href
+                  ? "text-foreground underline underline-offset-4"
+                  : "text-muted-foreground"
+              }`}
             >
               {link.label}
+              {link.badge && <NewBadge />}
             </Link>
           ))}
         </nav>
@@ -129,9 +136,14 @@ export function Nav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="text-sm text-muted-foreground hover:text-foreground"
+                className={`flex items-center gap-1.5 text-sm hover:text-foreground ${
+                  pathname === link.href
+                    ? "text-foreground underline underline-offset-4"
+                    : "text-muted-foreground"
+                }`}
               >
                 {link.label}
+                {link.badge && <NewBadge />}
               </Link>
             ))}
           </nav>

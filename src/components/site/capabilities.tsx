@@ -67,25 +67,22 @@ function ReviewPreview() {
 
 const ITEMS = [
   {
-    name: "Generate",
-    tagline: "Draft it from your notes",
-    body: "Upload notes, decks and screenshots — the agent drafts, structures and cites every claim.",
+    name: "Case study generator",
+    body: "Upload notes, decks and screenshots. The agent drafts, structures and cites every claim.",
     href: "#pipeline",
     cta: "See how it works",
     preview: GeneratePreview,
   },
   {
-    name: "Score",
-    tagline: "Check it yourself",
-    body: "A 90-second self-check against the same hiring-panel rubric. No upload, no account.",
+    name: "Portfolio scorecard",
+    body: "Answer a few questions in 90 seconds and get a portfolio scorecard.",
     href: "/score",
     cta: "Score your portfolio",
     preview: ScorePreview,
   },
   {
-    name: "Review",
-    tagline: "Hand it to your agent",
-    body: "Connect once over MCP, then ask Claude or Cursor to review your portfolio directly.",
+    name: "Portfolio MCP",
+    body: "Connect the MCP to your coding agent for a world class portfolio.",
     href: "/mcp",
     cta: "Connect your agent",
     preview: ReviewPreview,
@@ -101,7 +98,7 @@ export function Capabilities() {
         </h2>
         <p className="mx-auto mt-3 max-w-[52ch] text-pretty text-muted-foreground">
           Generate the draft, score it yourself anytime, or let your own agent
-          review it in depth — pick whichever fits where you are.
+          review it in depth. Pick whichever fits where you are.
         </p>
       </Reveal>
 
@@ -116,10 +113,7 @@ export function Capabilities() {
               <item.preview />
             </div>
             <div className="border-t border-border px-6 py-6">
-              <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {item.tagline}
-              </span>
-              <h3 className="mt-1.5 text-lg font-medium text-foreground">{item.name}</h3>
+              <h3 className="text-lg font-medium text-foreground">{item.name}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:underline">
                 {item.cta} →

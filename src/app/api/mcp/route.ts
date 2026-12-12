@@ -5,6 +5,7 @@ import { resolveApiKey } from "@/lib/api-keys";
 import { analyzePortfolioContent } from "@/lib/portfolio-review";
 import { scoreOf, type Answers } from "@/lib/portfolio-score";
 import { renderPortfolioScorePdf } from "@/lib/portfolio-pdf";
+import { generateCaseStudyFromChat, finalizeCaseStudyFromChat } from "@/lib/mcp-case-study";
 
 // Every tool here is advisory only (suggestions, never pass/fail gates) —
 // see the case-study-agent MCP conversation. All of them require a
@@ -101,6 +102,74 @@ const handler = createMcpHandler((server) => {
         return {
           isError: true,
           content: [{ type: "text", text: "Could not analyze that portfolio right now." }],
+        };
+      }
+    }
+  );
+
+  server.registerTool(
+    "generate_case_study",
+    {
+      title: "Generate a portfolio case study, step 1 of 2",
+      description:
+        "Drafts two distinct narrative directions (angle, thesis, tone) for a case study, built from project details and whatever material you have (notes, a brief, pasted doc content). The same pipeline the web app's intake form runs, just without a file upload — pass raw material as text instead. Returns a projectId and both options; review them, pick one (optionally with edits), and call finalize_case_study next to actually write the case study. Costs one case-study attempt against the caller's quota.",
+      inputSchema: z.object({
+        projectTitle: z.string().min(1),
+        studentRole: z.string().min(1).describe("The caller's role on the project (e.g. \"Lead product designer\")."),
+        teamSizeAndComposition: z.string().min(1),
+        duration: z.string().min(1),
+        problemStatement: z.string().min(1),
+        outcomesAndMetrics: z.string().optional(),
+        targetAudience: z.string().min(1).describe("Who this case study is written for (e.g. \"Design hiring managers at mid-size product companies\")."),
+        ndaConstraints: z.string().min(1).describe("What can't be shared due to NDA, or \"None\" if nothing is restricted."),
+        relevantLinks: z.array(z.string().url()).optional(),
+        rawMaterial: z
+          .string()
+          .optional()
+          .describe("Any notes, briefs, Slack threads, or other project material you have in this conversation, pasted as plain text. The richer this is, the better the draft."),
+      }),
+    },
+    async (input, extra) => {
+      const userId = extra.http?.authInfo?.clientId;
+      if (!userId) {
+        return { isError: true, content: [{ type: "text", text: "Not authenticated." }] };
+      }
+      try {
+        const result = await generateCaseStudyFromChat(userId, input);
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      } catch (err) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: err instanceof Error ? err.message : "Could not generate a draft right now." }],
+        };
+      }
+    }
+  );
+
+  server.registerTool(
+    "finalize_case_study",
+    {
+      title: "Generate a portfolio case study, step 2 of 2",
+      description:
+        "Writes the actual case study once a direction has been picked from generate_case_study's two options, then scores and auto-fixes it against the same hiring-panel rubric review_portfolio_upload uses. Returns the finished case study as Markdown, a short summary, and the scorecard.",
+      inputSchema: z.object({
+        projectId: z.string().describe("The projectId returned by generate_case_study."),
+        chosenOption: z.enum(["A", "B"]),
+        edits: z.string().optional().describe("Any changes to the chosen direction before drafting (e.g. \"lean more technical\", \"drop the third claim\")."),
+      }),
+    },
+    async ({ projectId, chosenOption, edits }, extra) => {
+      const userId = extra.http?.authInfo?.clientId;
+      if (!userId) {
+        return { isError: true, content: [{ type: "text", text: "Not authenticated." }] };
+      }
+      try {
+        const result = await finalizeCaseStudyFromChat(userId, { projectId, chosenOption, edits });
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      } catch (err) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: err instanceof Error ? err.message : "Could not finalize that case study right now." }],
         };
       }
     }

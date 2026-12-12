@@ -86,7 +86,7 @@ const BENEFITS = [
       {
         icon: Target,
         t: "Diagnose the right layer",
-        d: "Intent, context, model, product system, or experience — know which one is actually broken.",
+        d: "Intent, context, model, product system, or experience: know which one is actually broken.",
       },
       {
         icon: Compass,
@@ -102,7 +102,7 @@ const BENEFITS = [
       {
         icon: ShieldCheck,
         t: "Match the promise to reliability",
-        d: "Call a draft a draft — overstated language creates a trust gap no polish fixes.",
+        d: "Call a draft a draft. Overstated language creates a trust gap no polish fixes.",
       },
       {
         icon: ArrowCounterClockwise,
@@ -118,7 +118,7 @@ const BENEFITS = [
       {
         icon: FileText,
         t: "Six files, ready to copy",
-        d: "Context, brief, prompt, evaluation, workflow, decision log — reusable in any tool.",
+        d: "Context, brief, prompt, evaluation, workflow, decision log. Reusable in any tool.",
       },
       {
         icon: Rocket,
@@ -136,7 +136,7 @@ export function Benefits() {
       <Reveal className="text-center">
         <h2 className={H2}>What it changes about how you work</h2>
         <p className="mx-auto mt-3 max-w-[52ch] text-pretty text-muted-foreground">
-          Not a list of chapters — the actual calls this handbook makes easier.
+          Not a list of chapters. The actual calls this handbook makes easier.
         </p>
       </Reveal>
 

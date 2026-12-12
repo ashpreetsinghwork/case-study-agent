@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { gsap } from "@/lib/gsap";
 import GridMotion from "@/components/site/grid-motion";
+import { NewBadge } from "@/components/site/new-badge";
 
 // Fictional, generated portfolio-landing-page mockups (see
 // scripts/generate-portfolio-tiles.mjs) — no real studio or company
@@ -68,19 +69,22 @@ export function Hero() {
         </span>
 
         <h1 className="mt-6 text-balance text-5xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-[3.8rem]">
-          Build the best case study in your portfolio
+          Make world class case studies
         </h1>
         <p className="mx-auto mt-5 max-w-[42ch] text-lg text-pretty text-muted-foreground">
-          Upload notes, decks and screenshots. The agent drafts the story,
-          then scores and reviews it like a hiring panel would.
+          Structure your portfolio case studies like the best designers,
+          now directly from your agent.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" className="h-11 px-6 text-base">
-            <Link href="/new">Start your case study</Link>
+            <Link href="/new">Start case study</Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="h-11 px-6 text-base">
-            <a href="#pipeline">See how it works</a>
+            <Link href="/mcp" className="inline-flex items-center gap-2">
+              Connect MCP
+              <NewBadge />
+            </Link>
           </Button>
         </div>
       </div>

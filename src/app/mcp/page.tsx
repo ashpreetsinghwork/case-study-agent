@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -13,10 +12,11 @@ import {
   CaretRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { createClient } from "@/lib/supabase/server";
-import { AGENT_LOGOS } from "@/components/mcp/agent-logos";
+import { AgentLogosGrid } from "@/components/mcp/agent-logos-grid";
 import { ConnectPanel } from "@/components/mcp/connect-panel";
 import { HeroHeading } from "@/components/mcp/hero-heading";
 import TextLoop from "@/components/site/text-loop";
+import { Nav } from "@/components/site/nav";
 
 export const metadata = {
   title: "Portfolio Review MCP",
@@ -35,13 +35,12 @@ const TOOLS: { kind: "review" | "score" | "generate"; title: string; body: strin
   {
     kind: "score",
     title: "Quick self-score",
-    body: "A self-declared checklist for when you don't have the page source handy — same scoring and bands, just no upload.",
+    body: "A self-declared checklist for when you don't have the page source handy. Same scoring and bands, just no upload.",
   },
   {
     kind: "generate",
     title: "Generate the case study",
-    soon: true,
-    body: "Pulls intake from your chat context instead of a form, you pick the direction, and it writes the case study itself — from inside the same conversation.",
+    body: "Pulls intake from your chat context instead of a form, you pick the direction, and it writes the case study itself. From inside the same conversation.",
   },
 ];
 
@@ -52,19 +51,9 @@ export default async function McpLandingPage() {
   } = await supabase.auth.getUser();
 
   return (
-    <div className="dark">
+    <div id="mcp-dark-root" className="dark">
       <div className="min-h-dvh bg-background text-foreground">
-        <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-            <Link href="/" className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <img src="/logo.png" alt="" className="size-6" />
-              The Convergence
-            </Link>
-            <span className="text-xs text-muted-foreground">
-              {user ? user.email : "Portfolio Review MCP"}
-            </span>
-          </div>
-        </header>
+        <Nav />
 
         <main>
           {/* Hero — plain black, animated heading, and the product demo
@@ -74,12 +63,12 @@ export default async function McpLandingPage() {
             <HeroHeading />
             <div className="mx-auto mt-5 max-w-2xl text-center">
               <p className="mx-auto max-w-[46ch] text-pretty text-lg text-white/55">
-                Connect once, then ask your agent to review your portfolio — a
+                Connect once, then ask your agent to review your portfolio: a
                 hiring-panel-grade scorecard with fixes you can act on.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <a
-                  href="#connect"
+                  href={user ? "#connect" : "/login?next=/mcp"}
                   className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Get your token <ArrowRight size={16} />
@@ -104,21 +93,21 @@ export default async function McpLandingPage() {
               body below. */}
           <section className="bg-black px-4 py-28 sm:px-6">
             <div className="mx-auto max-w-7xl">
-              <h2 className={`text-center ${H2}`}>Everything the MCP already does</h2>
+              <h2 className={`text-center ${H2}`}>Everything the MCP does</h2>
 
               <div className="mt-14 grid gap-14 sm:grid-cols-3">
                 {TOOLS.map((tool) => (
                   <div key={tool.title}>
                     <FeatureVisual kind={tool.kind} />
                     <div className="mt-5 flex items-center gap-2">
-                      <p className="font-medium text-white">{tool.title}</p>
+                      <p className="text-lg font-medium text-white">{tool.title}</p>
                       {tool.soon && (
                         <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/60">
                           SOON
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-white/55">{tool.body}</p>
+                    <p className="mt-2 text-base leading-relaxed text-white/55">{tool.body}</p>
                   </div>
                 ))}
               </div>
@@ -185,18 +174,7 @@ export default async function McpLandingPage() {
               One token. Works with every client below.
             </p>
 
-            <div className="mx-auto mt-12 flex max-w-3xl flex-wrap items-start justify-center gap-x-10 gap-y-8">
-              {AGENT_LOGOS.map(({ icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-3">
-                  <span className="flex size-14 items-center justify-center rounded-full bg-white/35">
-                    <svg viewBox="0 0 24 24" className="size-7" fill={`#${icon.hex}`}>
-                      <path d={icon.path} />
-                    </svg>
-                  </span>
-                  <span className="text-sm text-white/60">{label}</span>
-                </div>
-              ))}
-            </div>
+            <AgentLogosGrid />
 
             <div className="mt-14">
               <ConnectPanel initialEmail={user?.email ?? null} />
@@ -231,12 +209,11 @@ export default async function McpLandingPage() {
 
 // A zoomed-in crop of the chat UI mid-tool-call — coded, not a generated
 // screenshot, so the tool name and result line stay crisp. Claude's own
-// terracotta marks an active call; "generate" is still unreleased, so its
-// chip sits muted/disabled instead.
+// terracotta marks an active call.
 const FEATURE_VISUALS = {
-  review: { icon: MagnifyingGlass, tool: "review_portfolio_upload", line: "Found 1 gap — Building & shipping", active: true },
-  score: { icon: Sparkle, tool: "score_portfolio", line: "82 / 100 — Strong", active: true },
-  generate: { icon: PencilSimple, tool: "generate_case_study", line: "Not available yet", active: false },
+  review: { icon: MagnifyingGlass, tool: "review_portfolio_upload", line: "Found 1 gap, Building & shipping", active: true },
+  score: { icon: Sparkle, tool: "score_portfolio", line: "82 / 100, Strong", active: true },
+  generate: { icon: PencilSimple, tool: "generate_case_study", line: "Two directions drafted", active: true },
 } as const;
 
 function FeatureVisual({ kind }: { kind: keyof typeof FEATURE_VISUALS }) {
@@ -380,7 +357,7 @@ function ProductDemo() {
             ))}
           </div>
           <p className="mt-4 text-xs leading-relaxed text-white/55">
-            97/100 — strong. One gap: you never mention engineering handoff or build constraints.
+            97/100, strong. One gap: you never mention engineering handoff or build constraints.
           </p>
         </div>
 
