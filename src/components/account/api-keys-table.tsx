@@ -150,8 +150,11 @@ export function ApiKeysTable({
               {keys.map((key) => (
                 <tr key={key.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3 text-foreground">{key.label ?? "Unnamed key"}</td>
+                  {/* Always masked, never the stored preview — key.keyPreview
+                      exists only so a future "reveal briefly" affordance is
+                      possible, not to be shown by default in this table. */}
                   <td className="px-4 py-3 font-mono text-xs tracking-widest text-muted-foreground">
-                    {key.keyPreview ?? "••••••••••••"}
+                    ••••••••••••
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={key.status} />

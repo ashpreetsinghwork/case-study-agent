@@ -52,14 +52,14 @@ function DialogContent({
           // grid's real track width, overflow-hidden clips anything that
           // still doesn't (the long line still scrolls via its own
           // overflow-x-auto, just contained within the card now).
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-[100] grid w-full min-w-0 max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-hidden rounded-xl border border-border p-6 shadow-lg duration-200 sm:max-w-xl [&>*]:min-w-0",
+          "bg-background text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-[100] grid w-full min-w-0 max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-hidden rounded-xl border border-border p-6 shadow-lg duration-200 sm:max-w-xl [&>*]:min-w-0",
           className
         )}
         {...props}
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50">
+          <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm text-foreground opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50">
             <X size={16} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>

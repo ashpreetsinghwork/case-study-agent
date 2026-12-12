@@ -52,13 +52,13 @@ function SheetContent({
           // min-width:auto, so a long unbroken line nested anywhere inside
           // (same issue as Dialog) can force a child wider than this panel
           // and spill past its edge instead of wrapping/scrolling.
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-[100] flex h-full w-full flex-col gap-4 overflow-hidden border-l border-border shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-sm [&>*]:min-w-0",
+          "bg-background text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-[100] flex h-full w-full flex-col gap-4 overflow-hidden border-l border-border shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-sm [&>*]:min-w-0",
           className
         )}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50">
+        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-sm text-foreground opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50">
           <X size={16} />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
