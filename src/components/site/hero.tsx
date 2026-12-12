@@ -67,12 +67,12 @@ export function Hero() {
           For design, product &amp; tech portfolios
         </span>
 
-        <h1 className="mt-6 text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
-          Structure your case study like the world&apos;s best designers do
+        <h1 className="mt-6 text-balance text-5xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-[3.8rem]">
+          Build the best case study in your portfolio
         </h1>
         <p className="mx-auto mt-5 max-w-[42ch] text-lg text-pretty text-muted-foreground">
-          Upload notes, decks and screenshots. The agent organizes your
-          evidence, drafts the story, then reviews it like a hiring panel.
+          Upload notes, decks and screenshots. The agent drafts the story,
+          then scores and reviews it like a hiring panel would.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

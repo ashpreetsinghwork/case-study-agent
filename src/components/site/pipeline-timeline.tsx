@@ -1,13 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import {
-  OrganiserPreview,
-  StrategistPreview,
-  ArchitectPreview,
-  ReviewerPreview,
-} from "@/components/site/stage-previews";
 
 export type TimelineStage = {
   id: string;
@@ -16,17 +10,18 @@ export type TimelineStage = {
   description: string;
 };
 
-// Looked up by id inside this client component — a component reference
-// can't cross the server/client boundary from pipeline.tsx (a server
-// component), only serializable data can.
-const PREVIEWS: Record<string, React.ComponentType> = {
-  organiser: OrganiserPreview,
-  strategist: StrategistPreview,
-  architect: ArchitectPreview,
-  reviewer: ReviewerPreview,
-};
-
-export function PipelineTimeline({ stages }: { stages: TimelineStage[] }) {
+// `previews` holds already-rendered elements (<OrganiserPreview /> etc.),
+// not component references — a server-component caller (pipeline.tsx,
+// offerings.tsx) can pass JSX across the server/client boundary, but not a
+// raw function reference, so the caller renders each preview and hands
+// this client component the result.
+export function PipelineTimeline({
+  stages,
+  previews,
+}: {
+  stages: TimelineStage[];
+  previews: Record<string, ReactNode>;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const lineFillRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -126,7 +121,6 @@ export function PipelineTimeline({ stages }: { stages: TimelineStage[] }) {
 
       <div className="flex flex-col gap-20 sm:gap-28">
         {stages.map((stage, i) => {
-          const Preview = PREVIEWS[stage.id];
           return (
             <div
               key={stage.id}
@@ -153,7 +147,7 @@ export function PipelineTimeline({ stages }: { stages: TimelineStage[] }) {
 
               <div data-timeline-media className="sm:pl-10">
                 <div className="aspect-[3/2] w-full overflow-hidden rounded-2xl border border-border bg-card shadow-[0_32px_70px_-32px_color-mix(in_oklch,var(--foreground),transparent_78%)]">
-                  <Preview />
+                  {previews[stage.id]}
                 </div>
               </div>
             </div>

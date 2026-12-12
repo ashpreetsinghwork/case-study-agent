@@ -6,7 +6,7 @@ function getClient(): Resend {
   return client;
 }
 
-const FROM = process.env.EMAIL_FROM ?? "Case Study Agent <onboarding@resend.dev>";
+const FROM = process.env.EMAIL_FROM ?? "The Convergence <onboarding@resend.dev>";
 
 export async function sendCaseStudyReadyEmail({
   to,

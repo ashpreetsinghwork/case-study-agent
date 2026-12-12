@@ -28,7 +28,7 @@ export function Review() {
   return (
     <section id="review" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
       <Reveal className="text-center">
-        <h2 className="mx-auto max-w-xl text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="mx-auto max-w-xl text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Reviewed like a hiring panel, not a single grader
         </h2>
         <p className="mx-auto mt-3 max-w-[52ch] text-pretty text-muted-foreground">

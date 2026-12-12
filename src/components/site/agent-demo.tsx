@@ -52,7 +52,7 @@ export function AgentDemo() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-24 sm:px-6">
       <Reveal className="text-center">
-        <h2 className="mx-auto text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="mx-auto text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Ask for changes, see them applied
         </h2>
         <p className="mx-auto mt-3 max-w-[52ch] text-pretty text-muted-foreground">

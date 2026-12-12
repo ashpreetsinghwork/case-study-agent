@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import { GoogleLogo } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,24 @@ export function LoginForm() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+
+  // Invite-only here too — enforced on the Supabase side by the "before
+  // user created" hook (supabase/migrations/0008_google_invite_only.sql),
+  // since signInWithOAuth has no shouldCreateUser-style flag of its own.
+  async function handleGoogle() {
+    setGoogleError(null);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    if (oauthError) {
+      setGoogleError(oauthError.message || "Could not start Google sign-in.");
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -49,23 +68,37 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          required
-          autoFocus
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mt-1.5"
-        />
-      </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" className="w-full" disabled={sending}>
-        {sending ? "Sending..." : "Send sign-in link"}
+    <div className="mt-8 space-y-4">
+      <Button type="button" variant="outline" className="w-full" onClick={handleGoogle}>
+        <GoogleLogo size={16} weight="bold" />
+        Continue with Google
       </Button>
-    </form>
+      {googleError && <p className="text-sm text-destructive">{googleError}</p>}
+
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        or
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1.5"
+          />
+        </div>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <Button type="submit" className="w-full" disabled={sending}>
+          {sending ? "Sending..." : "Send sign-in link"}
+        </Button>
+      </form>
+    </div>
   );
 }

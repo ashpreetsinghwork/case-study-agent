@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Case Study Agent",
+  title: "The Convergence",
   description:
     "Turn scattered project notes into an evidence-backed, publish-ready case study.",
 };

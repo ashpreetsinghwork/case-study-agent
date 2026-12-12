@@ -1,5 +1,18 @@
 import { Reveal } from "@/components/site/reveal";
 import { PipelineTimeline, type TimelineStage } from "@/components/site/pipeline-timeline";
+import {
+  OrganiserPreview,
+  StrategistPreview,
+  ArchitectPreview,
+  ReviewerPreview,
+} from "@/components/site/stage-previews";
+
+const PREVIEWS = {
+  organiser: <OrganiserPreview />,
+  strategist: <StrategistPreview />,
+  architect: <ArchitectPreview />,
+  reviewer: <ReviewerPreview />,
+};
 
 const STAGES: TimelineStage[] = [
   {
@@ -35,7 +48,7 @@ export function Pipeline() {
   return (
     <section id="pipeline" className="mx-auto max-w-5xl px-4 py-24 text-center sm:px-6">
       <Reveal>
-        <h2 className="mx-auto max-w-xl text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="mx-auto max-w-xl text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           How it works
         </h2>
         <p className="mx-auto mt-3 max-w-[52ch] text-pretty text-muted-foreground">
@@ -44,7 +57,7 @@ export function Pipeline() {
         </p>
       </Reveal>
 
-      <PipelineTimeline stages={STAGES} />
+      <PipelineTimeline stages={STAGES} previews={PREVIEWS} />
     </section>
   );
 }

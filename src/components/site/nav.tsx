@@ -16,17 +16,19 @@ import {
 import { Avatar } from "@/components/auth/avatar";
 import { createClient } from "@/lib/supabase/client";
 
+// The three things Convergence actually offers — real routes, not same-page
+// anchors, since this nav is shared across "/" and "/score".
 const LINKS = [
-  { href: "#pipeline", label: "How it works" },
-  { href: "#outputs", label: "What you get" },
-  { href: "#review", label: "Review panel" },
+  { href: "/", label: "Portfolio Generator" },
+  { href: "/score", label: "Score" },
+  { href: "/mcp", label: "MCP" },
 ];
 
 export function Nav() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  // "/" is the one public page, so unlike the app pages (AuthBar), this
-  // nav has to work for both signed-in and signed-out visitors — hence
+  // Rendered on both public pages and authenticated app pages, so this
+  // has to work for both signed-in and signed-out visitors — hence
   // checking the session client-side instead of assuming one exists.
   const [email, setEmail] = useState<string | null>(null);
 
@@ -50,20 +52,24 @@ export function Nav() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center">
-          <img src="/logo.png" alt="Case Study Agent" className="size-8" />
+          <img src="/logo.png" alt="The Convergence" className="size-8" />
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        {/* Absolutely centered, not a flex sibling — with justify-between,
+            equal gaps either side of this item only look centered if the
+            logo and CTA button happen to be the same width, which they
+            aren't (the CTA is much wider), so it drifted left. */}
+        <nav className="hidden items-center gap-8 lg:absolute lg:left-1/2 lg:flex lg:-translate-x-1/2">
           {LINKS.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -119,14 +125,14 @@ export function Nav() {
         <div className="border-t border-border px-4 pb-6 lg:hidden">
           <nav className="flex flex-col gap-4 pt-4">
             {LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className="text-sm text-muted-foreground hover:text-foreground"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
           {email ? (

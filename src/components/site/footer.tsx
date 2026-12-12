@@ -5,7 +5,7 @@ export function Footer() {
     <footer>
       <div className="aspect-[1200/520] w-full">
         <TextLoop
-          text="Case Study Generator ✦ The Convergence HQ"
+          text="The Convergence ✦ Build the best case study in your portfolio"
           shape="wave"
           speed={40}
           separator="✦"

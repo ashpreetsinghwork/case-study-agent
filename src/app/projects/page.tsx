@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Nav } from "@/components/site/nav";
 import { createClient } from "@/lib/supabase/server";
 import { listUserProjects, type ProjectSummary } from "@/lib/projects";
 import { getUserQuota } from "@/lib/quota";
@@ -35,11 +36,21 @@ export default async function MyCaseStudiesPage() {
   ]);
 
   const quotaExhausted = !!quota && quota.maxAttempts !== null && quota.usedAttempts >= quota.maxAttempts;
+  const quotaLine = quota
+    ? quota.maxAttempts === null
+      ? `${quota.usedAttempts} case studies started · unlimited`
+      : `${quota.usedAttempts} of ${quota.maxAttempts} case studies used`
+    : null;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+    <>
+      <Nav />
+      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold text-foreground">My case studies</h1>
+          <div>
+            <h1 className="text-2xl font-semibold text-foreground">My case studies</h1>
+            {quotaLine && <p className="mt-1 text-sm text-muted-foreground">{quotaLine}</p>}
+          </div>
           {quotaExhausted ? (
             <Button disabled title="You've used all your case study attempts">
               Create new
@@ -57,7 +68,7 @@ export default async function MyCaseStudiesPage() {
         )}
 
         {projects.length === 0 ? (
-          <div className="mt-12 rounded-xl border border-dashed border-border p-10 text-center">
+          <div className="mt-12 rounded-2xl border border-dashed border-border p-10 text-center">
             <p className="text-sm text-muted-foreground">You haven&apos;t started a case study yet.</p>
             {!quotaExhausted && (
               <Button asChild className="mt-4">
@@ -66,15 +77,15 @@ export default async function MyCaseStudiesPage() {
             )}
           </div>
         ) : (
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {projects.map((p) => (
               <li key={p.id}>
                 <Link
                   href={`/projects/${p.id}`}
-                  className="block rounded-xl border border-border bg-card p-4 transition hover:border-primary/50 hover:shadow-sm"
+                  className="group block rounded-2xl border border-border bg-card p-5 shadow-[0_24px_60px_-28px_color-mix(in_oklch,var(--foreground),transparent_82%)] transition-transform hover:-translate-y-1"
                 >
-                  <p className="truncate text-sm font-semibold text-foreground">{p.title}</p>
-                  <div className="mt-3 flex items-center justify-between">
+                  <p className="truncate font-medium text-foreground group-hover:text-primary">{p.title}</p>
+                  <div className="mt-4 flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">
                       {new Date(p.createdAt).toLocaleDateString(undefined, {
                         year: "numeric",
@@ -91,6 +102,7 @@ export default async function MyCaseStudiesPage() {
             ))}
           </ul>
         )}
-    </main>
+      </main>
+    </>
   );
 }

@@ -6,7 +6,11 @@ import { NextResponse, type NextRequest } from "next/server";
 // session cookie on every request, per @supabase/ssr's documented pattern
 // (the server client in src/lib/supabase/server.ts otherwise sees a stale
 // token once the access token expires mid-session).
-const PUBLIC_PATHS = ["/login", "/auth/callback", "/api/score", "/api/community"];
+//
+// /api/mcp is public here too: its callers are coding agents, not browsers,
+// so there's no cookie session to check — it authenticates each request
+// itself via a personal API key (src/app/api/mcp/route.ts, withMcpAuth).
+const PUBLIC_PATHS = ["/login", "/auth/callback", "/api/score", "/api/community", "/api/mcp"];
 
 export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request });
@@ -34,10 +38,15 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-  // "/" and "/score" are marketing/lead-gen pages, so stay public so an
-  // invite link's recipient (or anyone else) can see what this is, and so
-  // the scorer can be shared and used without signing in.
-  if (pathname === "/" || pathname === "/score" || isPublic) {
+  // "/", "/score" and "/mcp" are marketing/lead-gen pages, so stay public so
+  // an invite link's recipient (or anyone else) can see what this is, and so
+  // the scorer/MCP connect page can be shared and used without signing in
+  // first — the token-minting action itself still requires auth, enforced
+  // by /api/account/api-key (not in PUBLIC_PATHS) and by ConnectPanel's own
+  // signed-out state.
+  // "/handbook" sells a separate PDF product to anyone with the link, signed
+  // in or not, so it's public for the same reason.
+  if (pathname === "/" || pathname === "/score" || pathname === "/mcp" || pathname === "/handbook" || isPublic) {
     return response;
   }
 
