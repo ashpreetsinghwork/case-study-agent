@@ -9,15 +9,50 @@ function hashKey(rawKey: string): string {
   return createHash("sha256").update(rawKey).digest("hex");
 }
 
+// First 12 + last 6 characters, e.g. "csa_f573d71c...dee015c68" — enough
+// to recognize a key again in a list, never enough to reconstruct the
+// secret (supabase/migrations/0009_api_key_preview.sql).
+function previewOf(rawKey: string): string {
+  return `${rawKey.slice(0, 12)}...${rawKey.slice(-6)}`;
+}
+
+export interface ApiKeySummary {
+  id: string;
+  label: string | null;
+  keyPreview: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
 // Returned once, at creation time. Callers must show it to the user
 // immediately and never log or persist the raw value themselves.
 export async function createApiKey(userId: string, label?: string): Promise<string> {
   const rawKey = `${KEY_PREFIX}${randomBytes(24).toString("hex")}`;
   const { error } = await getDb()
     .from("api_keys")
-    .insert({ user_id: userId, key_hash: hashKey(rawKey), label: label ?? null });
+    .insert({ user_id: userId, key_hash: hashKey(rawKey), key_preview: previewOf(rawKey), label: label ?? null });
   if (error) throw new Error("Could not create API key");
   return rawKey;
+}
+
+// The signed-in user's own keys, for the /account/api-keys table — never
+// the raw key or its hash, only what's safe to display.
+export async function listApiKeys(userId: string): Promise<ApiKeySummary[]> {
+  const { data, error } = await getDb()
+    .from("api_keys")
+    .select("id, label, key_preview, created_at, last_used_at")
+    .eq("user_id", userId)
+    .is("revoked_at", null)
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data.map((row) => ({
+    id: row.id,
+    label: row.label,
+    keyPreview: row.key_preview,
+    createdAt: row.created_at,
+    lastUsedAt: row.last_used_at,
+  }));
 }
 
 // Resolves a raw bearer token to the owning user_id, or null if it's

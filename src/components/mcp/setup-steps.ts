@@ -9,7 +9,8 @@ export const SETUP_STEPS: Record<ClientId, string[]> = {
     "Open Claude (claude.ai or the desktop app) and go to Settings, then Connectors.",
     "Click \"Add custom connector\".",
     `Paste the URL: ${MCP_URL}`,
-    "Under Headers, add Authorization with value Bearer, followed by your token.",
+    "Change \"Sign-in method\" from OAuth to \"API key\". This swaps in a header name and value field in place of the OAuth client fields.",
+    "Set the header name to authorization. Pick Bearer from the value field's scheme selector, then paste just your token after it (not the full \"Bearer ...\" string yourself).",
     "Save, then ask Claude to review or score a portfolio.",
   ],
   "claude-code": [

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CaretDown, Folders, List, SignOut, X } from "@phosphor-icons/react";
+import { CaretDown, Folders, Key, List, SignOut, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -104,6 +104,12 @@ export function Nav() {
                     My case studies
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/account/api-keys">
+                    <Key size={14} />
+                    API keys
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={handleSignOut}>
                   <SignOut size={14} />
                   Logout
@@ -157,6 +163,12 @@ export function Nav() {
                 <Link href="/projects" onClick={() => setOpen(false)}>
                   <Folders size={14} />
                   My case studies
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-9 w-full justify-start">
+                <Link href="/account/api-keys" onClick={() => setOpen(false)}>
+                  <Key size={14} />
+                  API keys
                 </Link>
               </Button>
               <Button variant="ghost" className="h-9 w-full justify-start" onClick={handleSignOut}>

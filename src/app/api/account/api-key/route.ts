@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createApiKey } from "@/lib/api-keys";
+import { createApiKey, listApiKeys } from "@/lib/api-keys";
 
 // Mints a new personal API key for the signed-in user, for connecting the
 // MCP server (src/app/api/mcp/route.ts) to a coding agent. Shown once in
@@ -20,4 +20,20 @@ export async function POST(request: Request) {
 
   const key = await createApiKey(user.id, label);
   return NextResponse.json({ key });
+}
+
+// Lists the signed-in user's own keys for the /account/api-keys table —
+// previews only (supabase/migrations/0009_api_key_preview.sql), never a
+// raw key or its hash.
+export async function GET() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  }
+
+  const keys = await listApiKeys(user.id);
+  return NextResponse.json({ keys });
 }
