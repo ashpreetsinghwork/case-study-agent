@@ -22,6 +22,7 @@ export interface ApiKeySummary {
   keyPreview: string | null;
   createdAt: string;
   lastUsedAt: string | null;
+  status: "active" | "revoked";
 }
 
 // Returned once, at creation time. Callers must show it to the user
@@ -36,13 +37,14 @@ export async function createApiKey(userId: string, label?: string): Promise<stri
 }
 
 // The signed-in user's own keys, for the /account/api-keys table — never
-// the raw key or its hash, only what's safe to display.
+// the raw key or its hash, only what's safe to display. Includes revoked
+// keys (shown with a "Revoked" badge rather than removed) so the table is
+// a real history, not just the currently-usable set.
 export async function listApiKeys(userId: string): Promise<ApiKeySummary[]> {
   const { data, error } = await getDb()
     .from("api_keys")
-    .select("id, label, key_preview, created_at, last_used_at")
+    .select("id, label, key_preview, created_at, last_used_at, revoked_at")
     .eq("user_id", userId)
-    .is("revoked_at", null)
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
@@ -52,7 +54,20 @@ export async function listApiKeys(userId: string): Promise<ApiKeySummary[]> {
     keyPreview: row.key_preview,
     createdAt: row.created_at,
     lastUsedAt: row.last_used_at,
+    status: row.revoked_at ? "revoked" : "active",
   }));
+}
+
+// Revokes a key so it can no longer authenticate (resolveApiKey already
+// filters on revoked_at being null) — scoped to the caller's own user_id so
+// one user can never revoke another's key via a guessed id.
+export async function revokeApiKey(userId: string, keyId: string): Promise<void> {
+  const { error } = await getDb()
+    .from("api_keys")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", keyId)
+    .eq("user_id", userId);
+  if (error) throw new Error("Could not revoke that key");
 }
 
 // Resolves a raw bearer token to the owning user_id, or null if it's

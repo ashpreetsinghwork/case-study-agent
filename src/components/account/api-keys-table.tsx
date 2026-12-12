@@ -12,6 +12,17 @@ function formatDate(iso: string | null) {
   return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+function StatusBadge({ status }: { status: ApiKeySummary["status"] }) {
+  if (status === "revoked") {
+    return (
+      <span className="rounded-full bg-[#3a1515] px-2 py-0.5 text-xs font-medium text-[#e8605a]">Revoked</span>
+    );
+  }
+  return (
+    <span className="rounded-full bg-[#163726] px-2 py-0.5 text-xs font-medium text-[#49c98a]">Active</span>
+  );
+}
+
 export function ApiKeysTable({
   initialKeys,
   usageLimit,
@@ -23,6 +34,7 @@ export function ApiKeysTable({
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [revealToken, setRevealToken] = useState<string | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
   // The dialog portals by default to document.body, outside this page's
   // ".dark" wrapper, which would render it in light-mode tokens on a dark
   // page. Looked up on click (a real event, not an effect) since it's only
@@ -67,6 +79,26 @@ export function ApiKeysTable({
     }
   }
 
+  async function handleRevoke(key: ApiKeySummary) {
+    const label = key.label ?? "this key";
+    if (!window.confirm(`Revoke ${label}? Anything still using it will stop working immediately.`)) return;
+
+    setRevokingId(key.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/account/api-key/${key.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error ?? "Could not revoke that key.");
+      }
+      setKeys((prev) => prev.map((k) => (k.id === key.id ? { ...k, status: "revoked" } : k)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not revoke that key.");
+    } finally {
+      setRevokingId(null);
+    }
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -92,9 +124,11 @@ export function ApiKeysTable({
               <tr className="border-b border-border text-xs text-muted-foreground uppercase">
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Key</th>
+                <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Created</th>
                 <th className="px-4 py-3 font-medium">Last used</th>
                 <th className="px-4 py-3 font-medium">Usage limit</th>
+                <th className="px-4 py-3 font-medium" />
               </tr>
             </thead>
             <tbody>
@@ -104,9 +138,24 @@ export function ApiKeysTable({
                   <td className="px-4 py-3 font-mono text-xs tracking-widest text-muted-foreground">
                     {key.keyPreview ?? "••••••••••••"}
                   </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={key.status} />
+                  </td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(key.createdAt)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(key.lastUsedAt)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{usageLimit}</td>
+                  <td className="px-4 py-3 text-right">
+                    {key.status === "active" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleRevoke(key)}
+                        disabled={revokingId === key.id}
+                      >
+                        {revokingId === key.id ? "Revoking..." : "Revoke"}
+                      </Button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
