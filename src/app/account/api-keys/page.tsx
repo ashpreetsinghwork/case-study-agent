@@ -26,18 +26,20 @@ export default async function ApiKeysPage() {
     : "N/A";
 
   return (
-    <>
-      <Nav />
-      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-        <h1 className="text-2xl font-semibold text-foreground">API keys</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          For connecting the MCP server to Claude, Cursor, or any other agent.
-        </p>
+    <div id="api-keys-dark-root" className="dark">
+      <div className="min-h-dvh bg-background text-foreground">
+        <Nav />
+        <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+          <h1 className="text-2xl font-semibold text-foreground">API keys</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            For connecting the MCP server to Claude, Cursor, or any other agent.
+          </p>
 
-        <div className="mt-8">
-          <ApiKeysTable initialKeys={keys} usageLimit={usageLimit} />
-        </div>
-      </main>
-    </>
+          <div className="mt-8">
+            <ApiKeysTable initialKeys={keys} usageLimit={usageLimit} />
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }

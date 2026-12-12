@@ -23,6 +23,11 @@ export function ApiKeysTable({
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [revealToken, setRevealToken] = useState<string | null>(null);
+  // The dialog portals by default to document.body, outside this page's
+  // ".dark" wrapper, which would render it in light-mode tokens on a dark
+  // page. Looked up on click (a real event, not an effect) since it's only
+  // ever needed once the create flow actually opens the dialog.
+  const [darkRoot, setDarkRoot] = useState<HTMLElement | null>(null);
 
   async function refreshKeys() {
     const res = await fetch("/api/account/api-key");
@@ -42,6 +47,7 @@ export function ApiKeysTable({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Could not create a key.");
+      setDarkRoot(document.getElementById("api-keys-dark-root"));
       setRevealToken(data.key);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create a key.");
@@ -95,7 +101,9 @@ export function ApiKeysTable({
               {keys.map((key) => (
                 <tr key={key.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3 text-foreground">{key.label ?? "Unnamed key"}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{key.keyPreview ?? "Hidden"}</td>
+                  <td className="px-4 py-3 font-mono text-xs tracking-widest text-muted-foreground">
+                    {key.keyPreview ?? "••••••••••••"}
+                  </td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(key.createdAt)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(key.lastUsedAt)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{usageLimit}</td>
@@ -107,7 +115,7 @@ export function ApiKeysTable({
       )}
 
       <Dialog open={!!revealToken} onOpenChange={handleDialogChange}>
-        <DialogContent>
+        <DialogContent container={darkRoot ?? undefined}>
           <DialogHeader>
             <DialogTitle>Your new API key</DialogTitle>
             <DialogDescription>Connect it to Claude, Cursor, or any other agent below.</DialogDescription>
